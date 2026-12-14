@@ -1,20 +1,21 @@
-# books.kutzen.org
+# shelf.kutzen.org
 
-> A static personal bookshelf, reading log, and digital-garden library built with **Astro** and **MDX**, styled to match [kutzen.org](https://kutzen.org).
+> A static personal media shelf (books, shows, and music) and digital-garden library built with **Astro** and **MDX**, styled to match [kutzen.org](https://kutzen.org).
 
 ---
 
 ## Overview
 
-`books.kutzen.org` turns a folder of Markdown/MDX book notes into a fast, zero-framework static site. It pairs an editorial bookshelf layout with build-time ISBN enrichment so adding a book requires minimal manual entry.
+`shelf.kutzen.org` turns folders of Markdown/MDX notes (`books/`, `shows/`, and `music/`) into a fast, zero-framework static site. It pairs an editorial shelf layout with build-time cover and metadata enrichment so adding entries requires minimal manual entry.
 
 ### How It Works
 
-- **Content-First Library (`src/content/books/`):** Each book is a `.md` or `.mdx` file validated by Zod in `src/content.config.ts`. Books are organized into *Currently Reading*, *Favorites*, and a *Full Shelf* auto-sorted by rating and date, with optional `series` / `seriesNumber` tracking and in-series navigation.
+- **Content-First Library (`src/content/{books,shows,music}/`):** Each entry is a `.md` or `.mdx` file validated by Zod in `src/content.config.ts`. Books are organized into *Currently Reading*, *Favorites*, and a *Full Shelf* auto-sorted by rating and date, with optional `series` / `seriesNumber` tracking and in-series navigation.
 - **Zero-Hotlink Cover & Metadata Pipeline (`scripts/`):**
   - `fetch-covers.mjs` scans every book's `isbn`, downloads covers at build time via a waterfall (**Google Books `zoom=0` → Open Library → Longitood → Google Books `zoom=1`**), and caches them locally in `public/covers/<isbn>.jpg`.
+  - `cache-covers.mjs` caches remote show/music cover art locally under `public/covers/`.
   - `fetch-metadata.mjs` fills in missing bibliographic fields (`title`, `subtitle`, `author`, `publisher`, `year`, `pages`) from `isbn` into `src/data/isbn-metadata.json`.
-  - Any book without an image renders a clean, color-tinted cloth-bound cover.
+  - Any item without an image renders a clean, color-tinted cloth-bound cover.
 - **Client-Side Shelf Filtering:** Filter the full shelf instantly by reading status, minimum rating, favorites, and topic tags with zero external dependencies.
 - **Digital-Garden Maturity & Feeds:** Optional `growth` badges (`seedling` → `budding` → `evergreen`) track note maturity. Finished books are syndicated to `/rss.xml` alongside `sitemap-index.xml`.
 - **Unified `kutzen.org` Theme:** Shares `kutzen.org`'s Flatly/Darkly light and dark palettes, typography (`Raleway`, `Nunito`, `Lato`, `IBM Plex Mono`), navbar, and footer.
@@ -37,7 +38,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:4321` in your browser. Both `npm run dev` (`predev`) and `npm run build` (`prebuild`) automatically run `fetch-covers` and `fetch-metadata` before starting Astro.
+Open `http://localhost:4321` in your browser. Both `npm run dev` (`predev`) and `npm run build` (`prebuild`) automatically run `fetch-covers`, `cache-covers`, and `fetch-metadata` before starting Astro.
 
 ### Build & Preview Production
 
@@ -58,6 +59,7 @@ npm run preview
 | :--- | :--- |
 | `npm run dev` | Start local dev server at `http://localhost:4321` |
 | `npm run fetch-covers` | Download missing ISBN covers into `public/covers/` |
+| `npm run cache-covers` | Cache remote show/music cover images into `public/covers/` |
 | `npm run fetch-metadata` | Cache missing ISBN metadata into `src/data/isbn-metadata.json` |
 | `npm run format-books` | Normalize YAML field order, missing keys, and inline comments across all books |
 | `npm run check-frontmatter` | Verify all book files match the canonical YAML order and comments |
@@ -101,11 +103,12 @@ Your reading notes, quotes, and reflections go here.
 ├── public/                        # Favicons, brand logos, cached covers/
 ├── scripts/
 │   ├── fetch-covers.mjs           # Waterfall ISBN cover downloader
+│   ├── cache-covers.mjs           # Local cover cacher for shows/music
 │   ├── fetch-metadata.mjs         # Waterfall ISBN metadata cacher
 │   └── format-frontmatter.mjs     # Canonical YAML field & comment formatter
 ├── src/
 │   ├── components/                # BookCard, FilterBar, GrowthBadge
-│   ├── content/books/             # Markdown/MDX book entries
+│   ├── content/                   # Markdown/MDX entries (books/, shows/, music/)
 │   ├── data/isbn-metadata.json    # Cached ISBN bibliographic metadata
 │   ├── layouts/BaseLayout.astro   # Shared header, footer, theme toggle, SEO
 │   ├── pages/                     # index.astro, [slug].astro, rss.xml.js
@@ -121,10 +124,10 @@ Your reading notes, quotes, and reflections go here.
 
 ## Deployment
 
-Pull requests and pushes to `main` run `.github/workflows/deploy.yml`, which restores the ISBN cache (`actions/cache`), fetches any missing covers/metadata, runs `npm run check` + `astro build`, and (on `main`) deploys `dist/` to Cloudflare Pages (`books-kutzen-org`).
+Pull requests and pushes to `main` run `.github/workflows/deploy.yml`, which restores the ISBN cache (`actions/cache`), fetches any missing covers/metadata, runs `npm run check` + `astro build`, and (on `main`) deploys `dist/` to Cloudflare Pages (`shelf-kutzen-org` / `books-kutzen-org`).
 
 ### Cloudflare Pages Setup
-1. Create a Cloudflare Pages project named `books-kutzen-org` (and attach your custom domain, e.g., `books.kutzen.org`, under **Custom domains**).
+1. Create a Cloudflare Pages project and attach `shelf.kutzen.org` under **Custom domains**.
 2. Add these GitHub repository secrets:
    - `CLOUDFLARE_API_TOKEN` (with **Cloudflare Pages: Edit** permission)
    - `CLOUDFLARE_ACCOUNT_ID`
