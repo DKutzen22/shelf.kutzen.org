@@ -129,3 +129,8 @@ Pull requests and pushes to `main` run `.github/workflows/deploy.yml`, which res
    - `CLOUDFLARE_API_TOKEN` (with **Cloudflare Pages: Edit** permission)
    - `CLOUDFLARE_ACCOUNT_ID`
 3. If forking for your own domain, update `site` in `astro.config.mjs`, `User-Agent` in `scripts/lib/frontmatter.mjs`, and header/footer links in `src/layouts/BaseLayout.astro`.
+
+
+## License
+
+Site source code is licensed under the [MIT License](LICENSE). Original reading, listening, and watching notes, as well as the crest logo (`public/logo-*.svg`), are © 2026 Dalton Kutzen, all rights reserved unless otherwise noted. Cached cover art and bibliographic/tracklist metadata remain the property of their respective publishers, artists, and data providers. See [kutzen.org/license.html](https://www.kutzen.org/license.html).
